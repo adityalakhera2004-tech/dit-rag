@@ -6,4 +6,4 @@ data/raw/
 data/processed/
 .pytest_cache/
 eval/*_slides.txt
-data/later/
+data/later/.vscode/
