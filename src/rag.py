@@ -60,7 +60,8 @@ def remove_duplicates(results):
 def empty_result(message, course=None, top_similarity=None, refused=None):
     return {"answer": message, "model": None, "course": course,
             "sources": [], "cited": [], "invalid_citations": [],
-            "top_similarity": top_similarity, "refused": refused, "follow_up": False}
+            "top_similarity": top_similarity, "refused": refused, "follow_up": False,
+            "search_question": None}
 
 
 def prepare(question, course_code=None, previous=None):
@@ -114,7 +115,8 @@ def prepare(question, course_code=None, previous=None):
     for i, (chunk_id, source, pages, text, score) in enumerate(results, start=1):
         word = "pages" if len(pages) > 1 else "page"
         label = f"{source}, {word} {format_pages(pages)}"
-        sources.append({"n": i, "label": label, "score": round(float(score), 4)})
+        sources.append({"n": i, "label": label, "score": round(float(score), 4),
+                        "source": source, "preview": " ".join(text.split())[:300]})
         blocks.append(f"[{i}] {label}\n{text}")
 
     # Earlier conversation (only for follow-ups)
@@ -130,7 +132,8 @@ def prepare(question, course_code=None, previous=None):
                                     history=history,
                                     question=question)
     return {"done": None, "prompt": prompt, "sources": sources, "course": course_code,
-            "top_similarity": round(top_similarity, 3), "follow_up": follow_up}
+            "top_similarity": round(top_similarity, 3), "follow_up": follow_up,
+            "search_question": search_question}
 
 
 def finish(prepared, reply, model):
@@ -142,7 +145,8 @@ def finish(prepared, reply, model):
     return {"answer": reply, "model": model, "course": prepared["course"],
             "sources": sources, "cited": valid, "invalid_citations": invalid,
             "top_similarity": prepared["top_similarity"], "refused": None,
-            "follow_up": prepared["follow_up"]}
+            "follow_up": prepared["follow_up"],
+            "search_question": prepared.get("search_question")}
 
 
 def answer(question, course_code=None, previous=None):
